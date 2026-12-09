@@ -1,0 +1,21 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Python server side (not part of the Android app)
+__pycache__/
+*.pyc
+captures/
+procedures/
+
+# OS
+.DS_Store
+Thumbs.db
