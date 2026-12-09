@@ -1,7 +1,14 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+// A fixed signing key keeps every APK upgrade-compatible with the previous
+// install. CI provides it through env vars (see .github/workflows/build-apk.yml);
+// without them the build falls back to the default debug key.
+val stableKeystore = System.getenv("USB_KEYSTORE")?.let { File(it) }?.takeIf { it.isFile }
 
 android {
     namespace = "com.example.universalsensorbridge"
@@ -11,13 +18,32 @@ android {
         applicationId = "com.example.universalsensorbridge"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    signingConfigs {
+        if (stableKeystore != null) {
+            create("stable") {
+                storeFile = stableKeystore
+                storePassword = System.getenv("USB_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("USB_KEY_ALIAS")
+                keyPassword = System.getenv("USB_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (stableKeystore != null) {
+                signingConfig = signingConfigs.getByName("stable")
+            }
+        }
+        debug {
+            if (stableKeystore != null) {
+                signingConfig = signingConfigs.getByName("stable")
+            }
         }
     }
 

@@ -25,6 +25,24 @@ gradle assembleDebug
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+## Signing
+
+Every build is signed with a fixed key so a new APK installs as an **update**
+over the previous one (Android rejects APKs whose signature changed).
+
+The key lives in the repository's Actions secrets:
+
+| Secret | Purpose |
+| --- | --- |
+| `KEYSTORE_BASE64` | base64 of the `.jks` keystore |
+| `KEYSTORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | key alias |
+| `KEY_PASSWORD` | key password |
+
+The workflow decodes the keystore into `$RUNNER_TEMP` and passes it to Gradle
+through `USB_KEYSTORE*` environment variables. Without those variables a normal
+debug build is produced, signed with the local debug key.
+
 ## Setup
 
 1. Start the laptop bridge and note its local IP and secret token.

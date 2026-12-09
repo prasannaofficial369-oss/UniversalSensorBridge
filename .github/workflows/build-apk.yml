@@ -23,7 +23,19 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Restore signing key
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/usb-release.jks"
+          ls -l "$RUNNER_TEMP/usb-release.jks"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+
       - name: Build Debug APK
+        env:
+          USB_KEYSTORE: ${{ runner.temp }}/usb-release.jks
+          USB_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          USB_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          USB_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleDebug
 
       - name: Upload APK
